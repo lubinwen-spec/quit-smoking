@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f8fafc">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="戒烟记录">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
+<link rel="icon" href="./icons/icon-192.png">
+<link rel="stylesheet" href="./style.css">
+<script src="./app.js" defer></script>
+<title>戒烟记录 · 极简健康追踪</title>
+</head>
+<body>
+<div id="toast" role="status" aria-live="polite" hidden></div>
+<div class="app">
+<header><div><p id="header-date" class="muted small"></p><h1 id="header-title">今日记录</h1></div><button id="goal-open" class="pill">● 目标 ≤ <span id="header-goal">5</span> 支</button></header>
+<p id="system-message" class="notice" role="status" hidden></p>
+<div id="demo-banner" class="notice" hidden>当前为演示模式，不保存或导出为真实记录。<button id="demo-exit">退出演示</button></div>
+<main>
+<section id="view-record" aria-label="今日记录">
+<div class="card hero"><span id="status-badge" class="badge">暂无记录</span><div class="count"><span id="today-count">0</span><span class="muted">支</span></div>
+<progress id="goal-progress" value="0" max="100" aria-label="今日记录与目标比例"></progress><div class="between small muted"><span id="goal-remaining"></span><button class="link" id="goal-edit">修改目标</button></div>
+<div class="timer"><span class="muted">距最近一次记录</span><strong id="since-last-timer">暂无记录</strong></div></div>
+<div class="actions"><button id="btn-add-smoke" class="record-btn"><span class="plus" aria-hidden="true">＋</span><strong>记一支</strong><span class="small">轻触快速记录</span></button><button id="btn-undo" class="pill">↶ 撤销今日上一支</button><button id="btn-zero" class="link">确认今天截至目前未吸烟</button><p class="small muted center">无记录不等于未吸烟；每天可以主动确认。</p></div>
+<div class="between"><h2>今日时间线</h2><span id="timeline-count" class="small muted"></span></div><div id="today-timeline"></div>
+</section>
+<section id="view-trends" aria-label="趋势与统计" hidden>
+<div class="stats"><div class="card"><p class="small muted">有数据天数</p><strong id="stat-days">0</strong><span class="small"> 天</span></div><div class="card"><p class="small muted">已知日均</p><strong id="stat-avg">—</strong><span class="small"> 支</span></div><div class="card"><p class="small muted">最长记录间隔</p><strong id="stat-longest">—</strong></div></div>
+<div class="card"><h2>近七天趋势</h2><p class="small muted">绿色：未超过当前目标；红色：超过目标；问号：缺少数据。虚线以当前目标为参考，不代表历史目标。</p><div id="chart-container" class="chart"></div></div>
+<div class="card"><h2>补录历史记录</h2><p class="small muted">补录一次吸烟时间，不能填写未来时间。</p><form id="backfill-form"><div class="grid2"><label>日期<input id="backfill-date" type="date" required></label><label>时间<input id="backfill-time" type="time" required></label></div><button class="button dark" type="submit">添加补录</button></form></div>
+<p class="small muted">已知日均只统计有吸烟记录或明确确认未吸烟的日期。当天仍在进行；记录间隔不等于经验证的无烟时长。</p>
+</section>
+<section id="view-export" aria-label="导出与备份" hidden>
+<div class="segments" role="group" aria-label="导出范围"><button data-range="7" aria-pressed="true">近七天</button><button data-range="30" aria-pressed="false">近30天</button><button data-range="all" aria-pressed="false">全部</button></div>
+<div class="card"><div class="between"><h2>Markdown 报告预览</h2><span id="md-char-count" class="small muted"></span></div><label class="sr-only" for="markdown-preview">报告内容</label><textarea id="markdown-preview" readonly spellcheck="false"></textarea></div>
+<button id="copy-md" class="button green">复制报告</button><button id="share-md" class="button">分享/保存报告</button><button id="download-md" class="button">下载 Markdown 报告</button>
+<div class="card"><h2>完整数据备份</h2><p class="small muted">报告用于阅读；JSON 备份才可完整恢复记录、零吸烟确认和当前目标。备份含个人健康信息，请妥善保存。</p><button id="backup-json" class="button dark">导出完整 JSON 备份</button><label class="button file-label">导入 JSON 备份<input id="import-json" type="file" accept=".json,application/json" class="sr-only"></label></div>
+<div class="between"><button id="demo-start" class="link">查看示例（不影响真实数据）</button><button id="clear-open" class="link danger">清空记录</button></div><p class="small muted">数据仅保存在当前设备、当前网站环境，不自动同步。清理网站数据、更换网址或设备可能导致丢失，请定期备份。本工具不是医疗诊断或治疗建议。</p>
+</section>
+</main>
+<nav aria-label="主导航"><button data-tab="record" aria-current="page"><span aria-hidden="true">⊕</span>记录</button><button data-tab="trends"><span aria-hidden="true">▥</span>趋势</button><button data-tab="export"><span aria-hidden="true">▤</span>导出</button></nav>
+</div>
+<dialog id="goal-modal" aria-labelledby="goal-title"><form id="goal-form"><h2 id="goal-title">设置每日目标</h2><p class="small muted">每日控制上限为零到100支。当前目标仅作为统计参考，不设定“安全吸烟量”。</p><div class="goal-control"><button id="goal-minus" type="button" aria-label="减少目标">−</button><label class="sr-only" for="goal-input">每日目标支数</label><input id="goal-input" type="number" inputmode="numeric" min="0" max="100" step="1" required><button id="goal-plus" type="button" aria-label="增加目标">＋</button></div><div class="grid2"><button type="button" data-close="goal-modal" class="button">取消</button><button type="submit" class="button green">保存</button></div></form></dialog>
+<dialog id="clear-modal" aria-labelledby="clear-title"><h2 id="clear-title">确认清空记录？</h2><p>将删除所有吸烟记录和未吸烟确认，保留当前目标。无法撤销，请先导出完整 JSON 备份。</p><div class="grid2"><button data-close="clear-modal" class="button">取消</button><button id="clear-confirm" class="button red">确认清空</button></div></dialog>
+</body></html>
